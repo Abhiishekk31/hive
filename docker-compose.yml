@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  hive:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: adenhq/hive:latest
+    container_name: hive-agent-framework
+    
+    environment:
+      # Agent Framework Configuration
+      PYTHONUNBUFFERED: "1"
+      PYTHONPATH: "/app/core:/app/exports"
+      HIVE_HOME: "/app"
+      
+      # LLM Configuration (add your API keys here)
+      # ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      # OPENAI_API_KEY: ${OPENAI_API_KEY}
+      
+      # Tool Configuration (optional)
+      # BRAVE_SEARCH_API_KEY: ${BRAVE_SEARCH_API_KEY}
+    
+    # Volumes for persistence
+    volumes:
+      # Agent workspaces and data
+      - hive_workspaces:/app/workspaces
+      
+      # Optional: Mount local exports for development
+      # - ./exports:/app/exports
+      
+      # Optional: Mount local code for development
+      # - ./core:/app/core
+      # - ./tools:/app/tools
+    
+    # Ports configuration
+    ports:
+      # MCP Server (optional, if running MCP server)
+      - "4001:4001"
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "python", "-c", "import framework; import aden_tools"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    
+    # Override default command (examples):
+    # To run an agent: 
+    # command: bash -c "PYTHONPATH=/app/core:/app/exports python -m agent_name run"
+    # 
+    # To run MCP server:
+    # command: ["python", "/app/tools/mcp_server.py"]
+    #
+    # For development/debugging:
+    # command: ["/bin/bash"]
+    # stdin_open: true
+    # tty: true
+
+volumes:
+  hive_workspaces:
+    driver: local

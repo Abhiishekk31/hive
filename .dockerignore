@@ -1,27 +1,49 @@
 # Git
 .git/
 .gitignore
+.gitattributes
 
 # Documentation
 *.md
 docs/
 LICENSE
+CHANGELOG.md
+CONTRIBUTING.md
+CODE_OF_CONDUCT.md
+DEVELOPER.md
+ROADMAP.md
+SECURITY.md
 
 # IDE
 .idea/
 .vscode/
+.claude/
+*.swp
+*.swo
+*~
+.DS_Store
 
 # Dependencies (rebuilt in container)
 node_modules/
-
-# Build artifacts
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
 dist/
 build/
+
+# Build artifacts
 coverage/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Environment files
 .env*
 config.yaml
+.mcp.json
 
 # Logs
 *.log
@@ -33,3 +55,11 @@ Thumbs.db
 
 # GitHub
 .github/
+issues/
+
+# Test files
+tests/__pycache__/
+.pytest_cache/
+
+# Editor files
+*.code-workspace

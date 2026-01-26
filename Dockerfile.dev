@@ -1,0 +1,72 @@
+# Hive - Development Dockerfile
+# Includes development tools, debugging capabilities, and code mounting support
+
+FROM python:3.11-slim
+
+LABEL maintainer="Aden Team <team@adenhq.com>"
+LABEL description="Hive - Development environment with debugging tools"
+
+WORKDIR /app
+
+# Install system dependencies including development tools
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    curl \
+    git \
+    vim \
+    nano \
+    htop \
+    less \
+    wget \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy project files
+COPY . .
+
+# Install core framework with dev dependencies
+WORKDIR /app/core
+RUN pip install --no-cache-dir -e ".[dev]"
+
+# Install tools package with dev dependencies
+WORKDIR /app/tools
+RUN pip install --no-cache-dir -e ".[dev]"
+
+# Go back to app root
+WORKDIR /app
+
+# Upgrade OpenAI for litellm compatibility
+RUN pip install --no-cache-dir --upgrade "openai>=1.0.0"
+
+# Install additional development tools
+RUN pip install --no-cache-dir \
+    ipython \
+    ipdb \
+    jupyter \
+    jupyter-console \
+    ruff \
+    mypy
+
+# Create non-root user for security
+RUN useradd -m -u 1001 appuser && \
+    mkdir -p /app/workspaces && \
+    chown -R appuser:appuser /app
+
+USER appuser
+
+# Set Python environment variables
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONPATH=/app/core:/app/exports
+ENV HIVE_HOME=/app
+
+# Declare volumes
+VOLUME ["/app/workspaces"]
+
+# Expose ports
+EXPOSE 4001 8888
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD python -c "import framework; import aden_tools; print('✓ Hive ready')" || exit 1
+
+# Start interactive shell for development
+CMD ["/bin/bash"]
