@@ -102,6 +102,154 @@ PYTHONPATH=core:exports python -m your_agent_name run --input '{...}'
 
 **[📖 Complete Setup Guide](ENVIRONMENT_SETUP.md)** - Detailed instructions for agent development
 
+---
+
+## Your First 10 Minutes with Aden
+
+Want to see Aden in action immediately? Here's a concrete example that demonstrates the core value proposition: **writing a natural language goal and watching the system generate a working agent graph**.
+
+### Example: Build a Server Ops Assistant (5–10 minutes)
+
+**The Goal:** Build an agent that helps operations teams respond to server alerts by:
+1. Fetching the alert summary
+2. Checking recent server logs for context
+3. Suggesting remediation steps
+4. Optionally escalating to on-call if the issue is critical
+
+**What you'll see:**
+- Input: `"Alert: High CPU on api-server-03"`
+- Output: Remediation steps, severity assessment, escalation recommendation
+- **Success metric:** Agent correctly routes the alert and provides actionable guidance
+
+### Step-by-Step: Goal → Generated Graph → Execution → Result
+
+#### 1. Define Your Goal (30 seconds)
+Start with Claude Code and describe what you want:
+
+```bash
+./quickstart.sh
+claude> /building-agents
+```
+
+When prompted, describe your agent:
+```
+Agent Name: ServerOpsAssistant
+Goal: "Process server alerts and recommend remediation"
+Success Criteria:
+  - Alert severity assessed
+  - Relevant logs retrieved
+  - Remediation steps provided
+  - Escalation decision made (if needed)
+```
+
+#### 2. See the Generated Graph (2–3 minutes)
+Aden's coding agent generates:
+
+```
+agent.json
+  {
+    "goal": "Process server alerts and recommend remediation",
+    "entry_node": "alert_parser",
+    "nodes": [
+      {
+        "id": "alert_parser",
+        "type": "llm",
+        "prompt": "Parse the alert and extract severity, service, timestamp..."
+      },
+      {
+        "id": "log_fetcher",
+        "type": "function",
+        "function": "fetch_server_logs"
+      },
+      {
+        "id": "context_analyzer",
+        "type": "llm",
+        "prompt": "Analyze logs and alert context, identify root cause patterns..."
+      },
+      {
+        "id": "remediation_suggester",
+        "type": "llm",
+        "prompt": "Suggest concrete remediation steps for this alert..."
+      },
+      {
+        "id": "escalation_router",
+        "type": "function",
+        "condition": "Is severity >= CRITICAL?"
+      }
+    ],
+    "edges": [
+      {"source": "alert_parser", "target": "log_fetcher", "on": "success"},
+      {"source": "log_fetcher", "target": "context_analyzer", "on": "success"},
+      {"source": "context_analyzer", "target": "remediation_suggester", "on": "success"},
+      {"source": "remediation_suggester", "target": "escalation_router", "on": "success"}
+    ]
+  }
+```
+
+This is **the entire flow** that would normally take hours to manually design and debug.
+
+#### 3. Execute the Agent (1–2 minutes)
+
+```bash
+# Test with a mock alert
+PYTHONPATH=core:exports python -m ServerOpsAssistant run --input '{
+  "alert": "Alert: High CPU on api-server-03 (95% for 10min)"
+}'
+```
+
+#### 4. See the Result
+
+```json
+{
+  "success": true,
+  "path": ["alert_parser", "log_fetcher", "context_analyzer", "remediation_suggester", "escalation_router"],
+  "output": {
+    "severity": "HIGH",
+    "service": "api-server-03",
+    "root_causes": [
+      "Memory leak in request handler (suspect connection pool)",
+      "Unusual spike in inbound traffic (1.5x normal)"
+    ],
+    "remediation_steps": [
+      "1. Restart the connection pool (zero-downtime deploy available)",
+      "2. Scale up api-server group by 20% temporarily",
+      "3. Review memory profiling logs from the last 4 hours"
+    ],
+    "escalate": true,
+    "escalation_reason": "Sustained high CPU + unknown root cause; escalate to on-call for manual investigation"
+  }
+}
+```
+
+### What Just Happened?
+
+| What | Without Aden | With Aden |
+|------|---|---|
+| **Design the workflow** | Manually sketch nodes, edges, conditions (30+ min) | Describe goal in natural language → auto-generated (2 min) |
+| **Write decision logic** | Code connection handlers, prompt templates | Coding agent writes prompt templates and routing code |
+| **Test locally** | Set up mock data, debug manually | Run with sample input immediately |
+| **Iterate on failure** | Update code, redeploy | Framework captures failure, re-runs coding agent, regenerates |
+
+### Next Steps: Move Beyond the Example
+
+Once you've validated this local example:
+
+1. **Connect to Real Data** - Replace mock alert data with actual Slack/PagerDuty/monitoring API integration
+2. **Add More Nodes** - Extend with incident ticketing, historical analysis, team notification
+3. **Deploy to Production** - Use the provided Docker setup (`docker-compose.yml`) for headless deployment
+4. **Monitor & Adapt** - Watch execution via WebSocket streaming; on failures, the system auto-evolves the graph
+
+### Where This Matters
+
+This example demonstrates Aden's core benefit for real-world scenarios:
+
+- **Ops teams:** Reduce MTTR by auto-generating decision workflows from alert patterns
+- **Data analysts:** Build fact-checking agents that iterate on data quality feedback
+- **DevOps:** Generate deployment agents that auto-adapt when infrastructure changes
+- **Support teams:** Create triage agents that learn from escalation patterns
+
+---
+
 ## Features
 
 - **Goal-Driven Development** - Define objectives in natural language; the coding agent generates the agent graph and connection code to achieve them

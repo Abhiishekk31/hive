@@ -2,6 +2,18 @@
 
 This guide will help you set up the Aden Agent Framework and build your first agent.
 
+## ⚡ Want to See It in Action? (5–10 Minutes)
+
+**New to Aden?** Skip the manual steps and jump straight to **[Your First 10 Minutes with Aden](your-first-10-minutes.md)**. You'll:
+- ✅ Build a working agent in minutes (Server Ops Assistant example)
+- ✅ See the auto-generated graph structure
+- ✅ Execute it with realistic input
+- ✅ Understand what "success" looks like
+
+**Then come back here** for detailed setup and customization.
+
+---
+
 ## Prerequisites
 
 - **Python 3.11+** ([Download](https://www.python.org/downloads/)) - Python 3.12 or 3.13 recommended
